@@ -7,12 +7,14 @@
 
 let
   inherit (lib)
+    mkIf
     mkOption
     types
     optionalString
     ;
 
   cfg = config.services.swayosd;
+  tomlFormat = pkgs.formats.toml { };
 
 in
 {
@@ -45,6 +47,29 @@ in
       description = "OSD margin from top edge (0.5 would be screen center).";
     };
 
+    settings = mkOption {
+      inherit (tomlFormat) type;
+      default = { };
+      example = {
+        server = {
+          style = "/etc/xdg/swayosd/style.css";
+          top_margin = 0.85;
+          max_volume = 150;
+          min_brightness = 5;
+          show_percentage = true;
+          playerctl_format = "{artist} - {title}";
+          keyboard_backlight = true;
+          duration = 1000;
+        };
+
+        client = { };
+      };
+      description = ''
+        Configuration written to
+        {file}`$XDG_CONFIG_HOME/swayosd/config.toml`
+      '';
+    };
+
     stylePath = mkOption {
       type = types.nullOr types.path;
       default = null;
@@ -61,6 +86,12 @@ in
     ];
 
     home.packages = [ cfg.package ];
+
+    xdg.configFile = {
+      "swayosd/config.toml" = mkIf (cfg.settings != { }) {
+        source = tomlFormat.generate "config.toml" cfg.settings;
+      };
+    };
 
     systemd.user = {
       services.swayosd = {

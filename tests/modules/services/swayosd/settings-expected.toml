@@ -1,0 +1,9 @@
+[server]
+duration = 1000
+keyboard_backlight = true
+max_volume = 150
+min_brightness = 5
+playerctl_format = "{artist} - {title}"
+show_percentage = true
+style = "/etc/xdg/swayosd/style.css"
+top_margin = 0.85
